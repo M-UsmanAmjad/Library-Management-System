@@ -1,129 +1,106 @@
-import { Link, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import "./Navbar.css";
 
 function Navbar() {
 
     const navigate = useNavigate();
+    const location = useLocation();
+
+    // Hide navbar on auth and landing pages — they have their own branding
+    const authRoutes = ["/login", "/register", "/"];
+    if (authRoutes.includes(location.pathname)) return null;
 
     const role = localStorage.getItem("role");
     const name = localStorage.getItem("name");
     const token = localStorage.getItem("token");
 
     const logout = () => {
-
         localStorage.clear();
         navigate("/login");
-
         window.location.reload();
-
     };
+
+    // Helper to apply active class
+    const linkClass = ({ isActive }) =>
+        isActive ? "nav-link active" : "nav-link";
 
     return (
         <nav className="navbar">
 
-            <div className="logo">
-                LibraryMS
-            </div>
+            {/* Logo */}
+            <NavLink to={token ? "/dashboard" : "/login"} className="logo">
+                <img
+                    src={`${process.env.PUBLIC_URL}/bookly-logo.png`}
+                    alt="Bookly"
+                    className="logo-img"
+                />
+                <span className="logo-name">BOOKLY</span>
+            </NavLink>
 
+            {/* Centre navigation */}
             <div className="nav-links">
-
-                <Link
-                    to="/"
-                    className="nav-link"
-                >
-                    Home
-                </Link>
 
                 {!token && (
                     <>
-                        <Link
-                            to="/login"
-                            className="nav-link"
-                        >
+                        <NavLink to="/login" className={linkClass}>
                             Login
-                        </Link>
+                        </NavLink>
 
-                        <Link
-                            to="/register"
-                            className="nav-link"
-                        >
+                        <NavLink to="/register" className={linkClass}>
                             Register
-                        </Link>
+                        </NavLink>
                     </>
                 )}
 
                 {token && (
                     <>
-                        <Link
-                            to="/dashboard"
-                            className="nav-link"
-                        >
+                        <NavLink to="/dashboard" className={linkClass}>
                             Dashboard
-                        </Link>
+                        </NavLink>
 
-                        <Link
-                            to="/books"
-                            className="nav-link"
-                        >
-                            Books
-                        </Link>
+                        <NavLink to="/books" className={linkClass}>
+                            Catalog
+                        </NavLink>
 
-                        <Link
-                            to="/chatbot"
-                            className="nav-link"
-                        >
-                            Chatbot
-                        </Link>
 
                         {role === "admin" && (
                             <>
-                                <Link
-                                    to="/manage-books"
-                                    className="nav-link"
-                                >
+                                <NavLink to="/manage-books" className={linkClass}>
                                     Manage Books
-                                </Link>
+                                </NavLink>
 
-                                <Link
-                                    to="/analysis"
-                                    className="nav-link"
-                                >
+                                <NavLink to="/manage-users" className={linkClass}>
+                                    Manage Users
+                                </NavLink>
+
+                                <NavLink to="/analysis" className={linkClass}>
                                     Analytics
-                                </Link>
+                                </NavLink>
                             </>
                         )}
 
-                        {role === "student" && (
-                            <Link
-                                to="/my-borrowings"
-                                className="nav-link"
-                            >
-                                My Borrowings
-                            </Link>
+                        {(role === "student" || role === "admin") && (
+                            <NavLink to="/my-borrowings" className={linkClass}>
+                                Borrowed
+                            </NavLink>
                         )}
-
-                        <div className="user-info">
-
-                            <span className="welcome">
-                                {name}
-                            </span>
-
-                            <span className="role-badge">
-                                {role}
-                            </span>
-
-                            <button
-                                onClick={logout}
-                                className="logout-btn"
-                            >
-                                Logout
-                            </button>
-
-                        </div>
                     </>
                 )}
 
             </div>
+
+            {/* Right — user info */}
+            {token && (
+                <div className="user-info">
+                    <div className="user-avatar">
+                        <span className="welcome">{name}</span>
+                        <span className="role-badge">{role}</span>
+                    </div>
+                    <button onClick={logout} className="logout-btn">
+                        Log out
+                    </button>
+                </div>
+            )}
 
         </nav>
     );

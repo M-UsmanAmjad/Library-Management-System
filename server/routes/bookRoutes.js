@@ -6,7 +6,8 @@ const {
     getBooks,
     updateBook,
     deleteBook,
-    getUserBorrowingAnalytics
+    getUserBorrowingAnalytics,
+    getLandingStats
 } = require("../controllers/bookController");
 
 const protect = require("../middleware/authMiddleware");
@@ -14,6 +15,7 @@ const adminOnly = require("../middleware/adminMiddleware");
 
 // Public Route
 router.get("/", getBooks);
+router.get("/landing-stats", getLandingStats);
 
 //Protected Route
 router.get("/analytics/borrowing", protect, getUserBorrowingAnalytics);

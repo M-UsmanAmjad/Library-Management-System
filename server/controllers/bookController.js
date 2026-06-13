@@ -119,10 +119,35 @@ const getUserBorrowingAnalytics = async (req, res) => {
     }
 };
 
+const getLandingStats = async (req, res) => {
+    try {
+        const totalTitles = await Book.countDocuments();
+        const totalBorrowings = await Borrow.countDocuments();
+        const activeBorrowings = await Borrow.countDocuments({ returned: false });
+        
+        const returnRate = totalBorrowings > 0 
+            ? Math.round(((totalBorrowings - activeBorrowings) / totalBorrowings) * 100) 
+            : 0;
+
+        const sampleBooks = await Book.find().sort({ createdAt: -1 }).limit(6);
+
+        res.json({
+            totalTitles,
+            totalBorrowings,
+            activeBorrowings,
+            returnRate,
+            sampleBooks
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 module.exports = {
     addBook,
     getBooks,
     updateBook,
     deleteBook,
-    getUserBorrowingAnalytics
+    getUserBorrowingAnalytics,
+    getLandingStats
 };
